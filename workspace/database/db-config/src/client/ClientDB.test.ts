@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import PouchDB from "pouchdb-core";
 import memoryAdapter from "pouchdb-adapter-memory";
 import ClientDB from "./ClientDB.ts";
+import type { TextDoc } from "../types.ts";
 
 PouchDB.plugin(memoryAdapter);
 
@@ -19,33 +20,35 @@ describe("ClientDB", () => {
     await db.destroyLocal();
   });
 
-  describe("Text Document (Mutable)", () => {
-    it("creates, updates, retrieves, and deletes a text document", async () => {
+  describe("Document CRUD Operations", () => {
+    it("creates, updates, retrieves, and deletes a text_document", async () => {
       // 1. Create
-      const created = await db.saveTextDocument({
-        title: "My Diary",
+      const created = await db.saveDocument({
+        type: "text_document",
+        title: "My Cover Letter",
         content: "Status: Applied",
       });
       assert.ok(created.ok);
       assert.ok(created.id.startsWith("text_document:"));
 
       // 2. Read
-      const fetched = await db.getById(created.id);
+      const fetched = await db.getById<TextDoc>(created.id);
       assert.ok(fetched);
-      assert.equal(fetched.title, "My Diary");
+      assert.equal(fetched.title, "My Cover Letter");
 
       // 3. Update
-      const updated = await db.saveTextDocument({
+      const updated = await db.saveDocument({
         _id: created.id,
-        title: "My Diary",
+        type: "text_document",
+        title: "My Cover Letter",
         content: "Status: Interviewing",
       });
       assert.ok(updated.ok);
       assert.notEqual(updated.rev, created.rev);
 
-      const allApps = await db.getAllByType("text_document");
-      assert.equal(allApps.length, 1);
-      assert.equal(allApps[0].content, "Status: Interviewing");
+      const allDocs = await db.getAllByType<TextDoc>("text_document");
+      assert.equal(allDocs.length, 1);
+      assert.equal(allDocs[0].content, "Status: Interviewing");
 
       // 4. Delete
       await db.remove(created.id);
@@ -66,7 +69,8 @@ describe("ClientDB", () => {
       });
 
       try {
-        const created = await trackedDb.saveTextDocument({
+        const created = await trackedDb.saveDocument({
+          type: "text_document",
           title: "Backend Engineer",
           content: "Applied",
         });
@@ -110,7 +114,6 @@ describe("ClientDB", () => {
       });
 
       try {
-        // 1. Trigger initial sync and wait for the replication error event
         await new Promise<void>((resolve) => {
           void syncDb.startSync({
             onError: () => {
@@ -122,7 +125,6 @@ describe("ClientDB", () => {
 
         assert.equal(lastAuthHeader, "Bearer initial-jwt-token");
 
-        // 2. Rotate token via setToken() and verify the next request uses the new token
         syncDb.setToken("renewed-jwt-token");
 
         await new Promise<void>((resolve) => {

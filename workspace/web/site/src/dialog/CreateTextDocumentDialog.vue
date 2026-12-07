@@ -1,15 +1,16 @@
 <script setup lang="ts">
 import { ref, watch } from "vue";
-import { useJobDb } from "../plugins/jobDb.js";
+import { userecordDb } from "@vue-offline-first/web-worker-db";
 import Button from "../components/Button.vue";
 import Dialog from "../components/Dialog.vue";
 import Input from "../components/Input.vue";
+import type { TextDoc } from "@vue-offline-first/db-config";
 
 const emit = defineEmits<{
   (e: "created"): void;
 }>();
 
-const { saveTextDoc } = useJobDb();
+const { saveDocument } = userecordDb();
 
 const isOpen = ref(false);
 const inputVar = ref<string>("");
@@ -21,10 +22,10 @@ watch(isOpen, (newValue) => {
 });
 
 var onCreate = async () => {
-  await saveTextDoc({
+  await saveDocument({
     title: inputVar.value,
     content: "New Document",
-  });
+  } as TextDoc);
   emit("created");
   isOpen.value = false;
 };

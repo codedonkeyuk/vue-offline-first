@@ -1,11 +1,11 @@
 import { mount, flushPromises } from "@vue/test-utils";
 import { defineComponent } from "vue";
 import {
-  createJobDbPlugin,
-  useJobDb,
-  type JobDbContext,
+  createrecordDbPlugin,
+  userecordDb,
+  type recordDbContext,
   type WorkerDbOptions,
-} from "./jobDb.js";
+} from "./index.ts";
 
 const STORAGE_KEY = "job_search_sync_session";
 
@@ -27,7 +27,7 @@ class MockWorker {
   }
 }
 
-describe("jobDb plugin & useJobDb", () => {
+describe("recordDb plugin & userecordDb", () => {
   let storageMap: Map<string, string>;
 
   beforeEach(() => {
@@ -54,19 +54,19 @@ describe("jobDb plugin & useJobDb", () => {
   function mountWithPlugin(
     dbName = "test-db",
     initialOptions?: WorkerDbOptions,
-  ): { ctx: JobDbContext; worker: MockWorker } {
-    let ctx!: JobDbContext;
+  ): { ctx: recordDbContext; worker: MockWorker } {
+    let ctx!: recordDbContext;
 
     const Consumer = defineComponent({
       setup() {
-        ctx = useJobDb();
+        ctx = userecordDb();
         return () => null;
       },
     });
 
     mount(Consumer, {
       global: {
-        plugins: [createJobDbPlugin(dbName, initialOptions)],
+        plugins: [createrecordDbPlugin(dbName, initialOptions)],
       },
     });
 
@@ -74,17 +74,21 @@ describe("jobDb plugin & useJobDb", () => {
     return { ctx, worker };
   }
 
-  it("throws when useJobDb() is called without installing the plugin", () => {
+  it("throws when userecordDb() is called without installing the plugin", () => {
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+
     const BadConsumer = defineComponent({
       setup() {
-        useJobDb();
+        userecordDb();
         return () => null;
       },
     });
 
     expect(() => mount(BadConsumer)).toThrow(
-      "useJobDb() must be used inside a Vue app with createJobDbPlugin installed.",
+      "userecordDb() must be used inside a Vue app with createrecordDbPlugin installed.",
     );
+
+    warnSpy.mockRestore();
   });
 
   describe("Boot & Initialisation", () => {
@@ -383,18 +387,28 @@ describe("jobDb plugin & useJobDb", () => {
   });
 
   describe("CRUD RPC Methods & Error Handling", () => {
-    it("forwards saveTextDoc, getById, getAllByType, and remove via CALL messages", async () => {
+    it("forwards saveDocument, getById, getAllByType, and remove via CALL messages", async () => {
       const { ctx, worker } = mountWithPlugin();
       worker.emitMessage({ id: 1, result: true });
       await flushPromises();
 
-      const savePromise = ctx.saveTextDoc({ title: "Doc", content: "Body" });
+      const savePromise = ctx.saveDocument({
+        type: "text_document",
+        title: "Doc",
+        content: "Body",
+      });
       expect(worker.postMessage).toHaveBeenNthCalledWith(2, {
         id: 2,
         type: "CALL",
         payload: {
-          method: "saveTextDocument",
-          args: [{ title: "Doc", content: "Body" }],
+          method: "saveDocument",
+          args: [
+            {
+              type: "text_document",
+              title: "Doc",
+              content: "Body",
+            },
+          ],
         },
       });
       worker.emitMessage({ id: 2, result: { ok: true, id: "1", rev: "1-a" } });

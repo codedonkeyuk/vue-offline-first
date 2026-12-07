@@ -4,9 +4,9 @@ import CreateTextDocumentDialog from "./CreateTextDocumentDialog.vue";
 
 const saveTextDocMock = vi.fn();
 
-vi.mock("../plugins/jobDb.js", () => ({
-  useJobDb: () => ({
-    saveTextDoc: saveTextDocMock,
+vi.mock("@vue-offline-first/web-worker-db", () => ({
+  userecordDb: () => ({
+    saveDocument: saveTextDocMock,
   }),
 }));
 

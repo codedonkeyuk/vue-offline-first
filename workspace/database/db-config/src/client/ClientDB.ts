@@ -4,10 +4,13 @@ import LocalDb, {
   type DbClientOptions,
   type SyncCallbacks,
 } from "@vue-offline-first/local-db";
-import { type AppDocument, type TextDoc } from "../types.ts";
+import { type AppDocument } from "../types.ts";
 import { assertValidDoc } from "../validation/validateDocUpdate.ts";
 
 type ClientDbDoc = AppDocument & BaseDocument;
+
+export type DocumentInput<T extends AppDocument = AppDocument> =
+  T extends AppDocument ? Omit<T, "updatedAt"> : never;
 
 export interface ClientDbOptions extends DbClientOptions {
   onActivity?: () => void;
@@ -50,18 +53,17 @@ export default class ClientDB {
     return this.db.watchChanges(onDocChange);
   }
 
-  async saveTextDocument(input: Omit<TextDoc, "type" | "updatedAt">) {
+  async saveDocument<T extends AppDocument>(input: DocumentInput<T>) {
     this.notifyActivity();
-    const id = input._id ?? `text_document:${crypto.randomUUID()}`;
-    const existing = (await this.db.getById(id)) as TextDoc | null;
+    const id = input._id ?? `${input.type}:${crypto.randomUUID()}`;
+    const existing = (await this.db.getById(id)) as T | null;
 
-    const doc: TextDoc & BaseDocument = {
+    const doc = {
       ...existing,
       ...input,
       _id: id,
-      type: "text_document",
       updatedAt: new Date().toISOString(),
-    };
+    } as unknown as T & BaseDocument;
 
     assertValidDoc(doc, existing);
     return this.db.put(doc);

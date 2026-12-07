@@ -1,8 +1,25 @@
 /// <reference types="vitest" />
 import { defineConfig } from "vite";
+import fs from "node:fs";
+import path from "node:path";
 import siteConfig from "./site-config.json" with { type: "json" };
 import { VitePWA } from "vite-plugin-pwa";
 import vue from "@vitejs/plugin-vue";
+
+function copyWorkersPlugin(workers: string[]) {
+  return {
+    name: "copy-web-workers",
+    buildStart() {
+      fs.mkdirSync("public", { recursive: true });
+
+      for (const workerSpecifier of workers) {
+        const src = require.resolve(workerSpecifier);
+        const dest = path.join("public", path.basename(workerSpecifier));
+        fs.copyFileSync(src, dest);
+      }
+    },
+  };
+}
 
 export default defineConfig(() => {
   const authApiUrl = process.env.VITE_AUTH_API_URL || "http://localhost:4000";
@@ -21,6 +38,7 @@ export default defineConfig(() => {
     },
     plugins: [
       vue(),
+      copyWorkersPlugin(["@vue-offline-first/web-worker-db/web.worker.db.js"]),
       VitePWA({
         registerType: "autoUpdate",
         workbox: {
