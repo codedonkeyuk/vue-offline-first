@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { useRouter } from "vue-router";
-import { useJobDb } from "../plugins/jobDb.js";
+import { userecordDb } from "@vue-offline-first/web-worker-db";
 import type { TextDoc } from "@vue-offline-first/db-config";
-import { onMounted, ref, toRaw } from "vue";
+import { onMounted, ref } from "vue";
 import InputTextArea from "../components/InputTextArea.vue";
 import ButtonBar from "../components/ButtonBar.vue";
 import Button from "../components/Button.vue";
@@ -13,7 +13,7 @@ const { id } = defineProps<{ id?: string }>();
 
 const router = useRouter();
 
-const { getById, saveTextDoc } = useJobDb();
+const { getById, saveDocument } = userecordDb();
 const document = ref<TextDoc | null>(null);
 
 onMounted(async () => {
@@ -24,7 +24,7 @@ onMounted(async () => {
 
 const save = async () => {
   if (document?.value) {
-    await saveTextDoc(document.value);
+    await saveDocument(document.value);
     router.push({ name: "main" });
   }
 };

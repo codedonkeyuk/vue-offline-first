@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from "vue";
-import { useJobDb } from "../plugins/jobDb.js";
+import { userecordDb } from "@vue-offline-first/web-worker-db";
 import Button from "../components/Button.vue";
 import Dialog from "../components/Dialog.vue";
 import type { TextDoc } from "@vue-offline-first/db-config";
@@ -13,7 +13,7 @@ const { record } = defineProps<{
   record: TextDoc;
 }>();
 
-const { remove } = useJobDb();
+const { remove } = userecordDb();
 
 const isOpen = ref(false);
 

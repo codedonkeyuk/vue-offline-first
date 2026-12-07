@@ -6,7 +6,7 @@ const { mockDbInstance, ClientDBMock } = vi.hoisted(() => {
     startSync: vi.fn(),
     stopSync: vi.fn(),
     setToken: vi.fn(),
-    saveTextDocument: vi.fn(),
+    saveDocument: vi.fn(),
     getById: vi.fn(),
   };
 
@@ -45,7 +45,7 @@ describe("db.worker", () => {
     vi.stubGlobal("postMessage", postMessageSpy);
     vi.stubGlobal("fetch", fetchSpy);
 
-    await import("./db.worker.js");
+    await import("./worker.ts");
   });
 
   afterEach(() => {

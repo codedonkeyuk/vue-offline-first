@@ -13,10 +13,10 @@ vi.mock("vue-router", () => ({
   }),
 }));
 
-vi.mock("../plugins/jobDb.js", () => ({
-  useJobDb: () => ({
+vi.mock("@vue-offline-first/web-worker-db", () => ({
+  userecordDb: () => ({
     getById: getByIdMock,
-    saveTextDoc: saveTextDocMock,
+    saveDocument: saveTextDocMock,
   }),
 }));
 

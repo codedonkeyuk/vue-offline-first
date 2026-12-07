@@ -7,8 +7,8 @@ const logoutMock = vi.fn();
 const isSyncEnabledMock = ref(false);
 const syncStateMock = ref<string>("idle");
 
-vi.mock("../plugins/jobDb.js", () => ({
-  useJobDb: () => ({
+vi.mock("@vue-offline-first/web-worker-db", () => ({
+  userecordDb: () => ({
     connectSync: connectSyncMock,
     logout: logoutMock,
     isSyncEnabled: isSyncEnabledMock,

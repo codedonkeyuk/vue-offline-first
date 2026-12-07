@@ -4,9 +4,9 @@ import CreateTextDocumentDialog from "./CreateTextDocumentDialog.vue";
 
 const saveTextDocMock = vi.fn();
 
-vi.mock("../plugins/jobDb.js", () => ({
-  useJobDb: () => ({
-    saveTextDoc: saveTextDocMock,
+vi.mock("@vue-offline-first/web-worker-db", () => ({
+  userecordDb: () => ({
+    saveDocument: saveTextDocMock,
   }),
 }));
 
@@ -152,6 +152,7 @@ describe("CreateTextDocumentDIalog", () => {
     expect(saveTextDocMock).toHaveBeenCalledWith({
       title: "Project Plan",
       content: "New Document",
+      type: "text_document",
     });
     expect(wrapper.emitted("created")).toHaveLength(1);
     expect(wrapper.find("[data-testid='dialog']").attributes("data-open")).toBe(

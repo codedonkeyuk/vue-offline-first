@@ -5,8 +5,8 @@ import DeleteTextDocument from "./DeleteTextDocument.vue";
 
 const removeMock = vi.fn();
 
-vi.mock("../plugins/jobDb.js", () => ({
-  useJobDb: () => ({
+vi.mock("@vue-offline-first/web-worker-db", () => ({
+  userecordDb: () => ({
     remove: removeMock,
   }),
 }));

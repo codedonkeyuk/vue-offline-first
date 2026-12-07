@@ -1,7 +1,10 @@
 import type {} from "pouchdb-core";
 import { inject, ref, type App, type InjectionKey, type Ref } from "vue";
-import type { ClientDbOptions } from "@vue-offline-first/db-config";
-import type { AppDocument, TextDoc } from "@vue-offline-first/db-config";
+import type {
+  AppDocument,
+  ClientDbOptions,
+  DocumentInput,
+} from "@vue-offline-first/db-config";
 
 export type SyncState = "idle" | "syncing" | "paused" | "error" | "denied";
 export type SessionState = "authenticated" | "unauthenticated" | "expired";
@@ -11,7 +14,7 @@ export interface WorkerDbOptions extends ClientDbOptions {
   renewThrottleMs?: number;
 }
 
-export interface JobDbContext {
+export interface recordDbContext {
   isSyncEnabled: Ref<boolean>;
   syncState: Ref<SyncState>;
   syncError: Ref<unknown>;
@@ -22,17 +25,21 @@ export interface JobDbContext {
   disconnectSync: () => Promise<void>;
   destroyLocal: () => Promise<void>;
   logout: () => Promise<void>;
-  saveTextDoc: (
-    input: Omit<TextDoc, "type" | "updatedAt">,
+  saveDocument: <T extends AppDocument>(
+    input: DocumentInput<T>,
   ) => Promise<PouchDB.Core.Response>;
   getById: <T extends AppDocument = AppDocument>(
     id: string,
   ) => Promise<T | null>;
-  getAllByType: <T extends AppDocument>(type: T["type"]) => Promise<T[]>;
+  getAllByType: <K extends AppDocument["type"]>(
+    type: K,
+  ) => Promise<Extract<AppDocument, { type: K }>[]>;
   remove: (id: string) => Promise<PouchDB.Core.Response>;
 }
 
-const JOB_DB_KEY: InjectionKey<JobDbContext> = Symbol("JobSearchLocalDbWorker");
+const JOB_DB_KEY: InjectionKey<recordDbContext> = Symbol(
+  "JobSearchLocalDbWorker",
+);
 const STORAGE_KEY = "job_search_sync_session";
 
 function loadSavedSession(): WorkerDbOptions | null {
@@ -60,16 +67,13 @@ function clearSavedSession() {
   }
 }
 
-export function createJobDbPlugin(
+export function createrecordDbPlugin(
   dbName: string,
   initialOptions?: WorkerDbOptions,
 ) {
   return {
     install(app: App) {
-      const worker = new Worker(
-        new URL("../workers/db.worker.ts", import.meta.url),
-        { type: "module" },
-      );
+      const worker = new Worker("/web.worker.db.js");
 
       const savedSession = loadSavedSession();
       const bootOptions: WorkerDbOptions = {
@@ -232,7 +236,7 @@ export function createJobDbPlugin(
         disconnectSync,
         destroyLocal,
         logout,
-        saveTextDoc: (input) => call("saveTextDocument", input),
+        saveDocument: (input) => call("saveDocument", input),
         getById: (id) => call("getById", id),
         getAllByType: (type) => call("getAllByType", type),
         remove: (id) => call("remove", id),
@@ -241,11 +245,11 @@ export function createJobDbPlugin(
   };
 }
 
-export function useJobDb(): JobDbContext {
+export function userecordDb(): recordDbContext {
   const context = inject(JOB_DB_KEY);
   if (!context) {
     throw new Error(
-      "useJobDb() must be used inside a Vue app with createJobDbPlugin installed.",
+      "userecordDb() must be used inside a Vue app with createrecordDbPlugin installed.",
     );
   }
   return context;

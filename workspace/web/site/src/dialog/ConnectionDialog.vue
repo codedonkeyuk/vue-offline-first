@@ -5,12 +5,12 @@ import Dialog from "../components/Dialog.vue";
 import Input from "../components/Input.vue";
 
 const isOpen = ref(false);
-import { useJobDb } from "../plugins/jobDb.js";
+import { userecordDb } from "@vue-offline-first/web-worker-db";
 
 const AUTH_API_URL = import.meta.env.VITE_AUTH_API_URL;
 const COUCH_BASE_URL = import.meta.env.VITE_COUCH_BASE_URL;
 
-const { connectSync, logout, isSyncEnabled, syncState } = useJobDb();
+const { connectSync, logout, isSyncEnabled, syncState } = userecordDb();
 
 const username = ref("");
 const password = ref("");

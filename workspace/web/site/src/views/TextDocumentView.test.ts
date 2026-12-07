@@ -5,8 +5,8 @@ import TextDocumentView from "./TextDocumentView.vue";
 
 const getAllByTypeMock = vi.fn();
 
-vi.mock("../plugins/jobDb.js", () => ({
-  useJobDb: () => ({
+vi.mock("@vue-offline-first/web-worker-db", () => ({
+  userecordDb: () => ({
     getAllByType: getAllByTypeMock,
   }),
 }));

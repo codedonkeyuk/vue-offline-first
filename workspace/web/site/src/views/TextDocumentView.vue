@@ -5,11 +5,11 @@ import Button from "../components/Button.vue";
 import CreateTextDocument from "../dialog/CreateTextDocumentDialog.vue";
 import DeleteTextDocument from "../dialog/DeleteTextDocument.vue";
 import FormatDate from "../components/FormatDate.vue";
-import { useJobDb } from "../plugins/jobDb.js";
+import { userecordDb } from "@vue-offline-first/web-worker-db";
 import { onMounted, ref } from "vue";
 import type { TextDoc } from "@vue-offline-first/db-config";
 
-const { getAllByType } = useJobDb();
+const { getAllByType } = userecordDb();
 
 const textDocuments = ref<TextDoc[]>([]);
 
