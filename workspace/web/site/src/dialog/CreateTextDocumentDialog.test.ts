@@ -152,6 +152,7 @@ describe("CreateTextDocumentDIalog", () => {
     expect(saveTextDocMock).toHaveBeenCalledWith({
       title: "Project Plan",
       content: "New Document",
+      type: "text_document",
     });
     expect(wrapper.emitted("created")).toHaveLength(1);
     expect(wrapper.find("[data-testid='dialog']").attributes("data-open")).toBe(

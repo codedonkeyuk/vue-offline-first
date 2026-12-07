@@ -1,6 +1,6 @@
 {
   "name": "vue-offline-first",
-  "version": "0.0.27",
+  "version": "0.0.28",
   "description": "A fullstack template application employing offline first model. Written in Vue, CouchDB and DocumentDb.",
   "homepage": "https://github.com/codedonkeyuk/vue-offline-first#readme",
   "bugs": {
@@ -13,8 +13,9 @@
   "workspaces": [
     "./workspace/database/local-db",
     "./workspace/database/db-config",
-    "./workspace/service/*",
-    "./workspace/web/*"
+    "./workspace/service/auth-service",
+    "./workspace/web/web-worker-db",
+    "./workspace/web/site"
   ],
   "private": true,
   "scripts": {

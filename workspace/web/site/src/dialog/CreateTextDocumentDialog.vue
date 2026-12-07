@@ -4,7 +4,6 @@ import { userecordDb } from "@vue-offline-first/web-worker-db";
 import Button from "../components/Button.vue";
 import Dialog from "../components/Dialog.vue";
 import Input from "../components/Input.vue";
-import type { TextDoc } from "@vue-offline-first/db-config";
 
 const emit = defineEmits<{
   (e: "created"): void;
@@ -25,7 +24,8 @@ var onCreate = async () => {
   await saveDocument({
     title: inputVar.value,
     content: "New Document",
-  } as TextDoc);
+    type: "text_document",
+  });
   emit("created");
   isOpen.value = false;
 };
